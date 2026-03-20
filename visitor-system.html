@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VisitorLog — Intelligent Visitor Management</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #07080f;
+      --void: #0b0c15;
+      --deep: #0f1120;
+      --layer: #141629;
+      --raise: #1a1d35;
+      --lift: #202440;
+      --rim: #282d4e;
+      --wire: rgba(255, 255, 255, 0.06);
+      --wire2: rgba(255, 255, 255, 0.10);
+      --gold: #f0c060;
+      --gold-dim: #c89840;
+      --gold-glow: rgba(240, 192, 96, 0.18);
+      --gold-mist: rgba(240, 192, 96, 0.06);
+      --ice: #7eb8f7;
+      --mint: #50e3a4;
+      --rose: #f07a7a;
+      --violet: #b49dff;
+      --text: #eceef8;
+      --text-sub: #9499be;
+      --text-dim: #555a80;
+      --text-ghost: #333755;
+      --ff-d: 'DM Serif Display', Georgia, serif;
+      --ff-b: 'Outfit', sans-serif;
+      --ff-m: 'JetBrains Mono', monospace;
+      --r: 18px;
+      --rb: 12px;
+      --ri: 12px;
+      --sc: 0 2px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 60px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: var(--ff-b);
+      background: var(--void);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: .3;
+      pointer-events: none;
+      z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift ease-in-out infinite;
+    }
+
+    .o1 {
+      width: 560px;
+      height: 560px;
+      background: rgba(240, 192, 96, 0.08);
+      top: -180px;
+      left: -80px;
+      animation-duration: 28s;
+    }
+
+    .o2 {
+      width: 480px;
+      height: 480px;
+      background: rgba(126, 184, 247, 0.09);
+      bottom: -120px;
+      right: -80px;
+      animation-duration: 22s;
+      animation-delay: -8s;
+    }
+
+    .o3 {
+      width: 280px;
+      height: 280px;
+      background: rgba(180, 157, 255, 0.07);
+      top: 45%;
+      left: 42%;
+      animation-duration: 35s;
+      animation-delay: -14s;
+    }
+
+    @keyframes drift {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1)
+      }
+
+      33% {
+        transform: translate(38px, 28px) scale(1.05)
+      }
+
+      66% {
+        transform: translate(-26px, 46px) scale(0.97)
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--rim);
+      border-radius: 99px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--gold-dim);
+    }
+
+    /* HEADER */
+    .hdr {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 66px;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px 0 0;
+      background: rgba(11, 12, 21, 0.84);
+      backdrop-filter: blur(28px) saturate(1.4);
+      border-bottom: 1px solid var(--wire);
+    }
+
+    .hdr::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(240, 192, 96, 0.28), rgba(126, 184, 247, 0.18), transparent);
+    }
+
+    .hdr-logo {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      width: 256px;
+      padding: 0 24px;
+      height: 100%;
+      border-right: 1px solid var(--wire);
+    }
+
+    .hdr-lmark {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(145deg, var(--gold), #e8a030);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      margin-right: 12px;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(240, 192, 96, 0.25), 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .hdr-lname {
+      font-family: var(--ff-d);
+      font-size: 17px;
+      letter-spacing: -.3px;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .hdr-lname em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hdr-ltag {
+      font-family: var(--ff-m);
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .hdr-r {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--wire);
+      background: var(--layer);
+      font-family: var(--ff-m);
+      font-size: 11px;
+      color: var(--text-sub);
+      transition: border-color .2s;
+    }
+
+    .pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 8px var(--mint);
+      animation: blink 2.4s ease-in-out infinite;
+    }
+
+    .pip.amber {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .pip.off {
+      background: var(--rose);
+      box-shadow: 0 0 8px var(--rose);
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    .hdr-clock {
+      font-family: var(--ff-m);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: var(--gold);
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(240, 192, 96, .2);
+      background: rgba(240, 192, 96, .04);
+    }
+
+    /* LAYOUT */
+    .shell {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      min-height: 100vh;
+      padding-top: 66px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* SIDEBAR */
+    .sb {
+      position: fixed;
+      top: 66px;
+      left: 0;
+      bottom: 0;
+      width: 256px;
+      background: rgba(11, 12, 21, .78);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid var(--wire);
+      display: flex;
+      flex-direction: column;
+      padding: 22px 14px 20px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .sb-sec {
+      font-family: var(--ff-m);
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--text-ghost);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 0 10px;
+      margin: 18px 0 6px;
+    }
+
+    .sb-sec:first-child {
+      margin-top: 0;
+    }
+
+    .sb-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all .18s cubic-bezier(.4, 0, .2, 1);
+      color: var(--text-sub);
+      font-size: 13.5px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .sb-btn:hover {
+      color: var(--text);
+      background: var(--layer);
+      border-color: var(--wire);
+    }
+
+    .sb-btn.active {
+      color: var(--gold);
+      background: linear-gradient(135deg, rgba(240, 192, 96, .1), rgba(240, 192, 96, .04));
+      border-color: rgba(240, 192, 96, .2);
+    }
+
+    .sb-btn.active::before {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 22%;
+      bottom: 22%;
+      width: 3px;
+      background: var(--gold);
+      border-radius: 0 3px 3px 0;
+      box-shadow: 0 0 12px rgba(240, 192, 96, .4);
+    }
+
+    .sb-ic {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      background: var(--raise);
+      flex-shrink: 0;
+      transition: background .18s;
+    }
+
+    .sb-btn.active .sb-ic {
+      background: rgba(240, 192, 96, .15);
+    }
+
+    .sb-btn:hover .sb-ic {
+      background: var(--lift);
+    }
+
+    .sb-badge {
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-family: var(--ff-m);
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--gold);
+      color: var(--ink);
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .sb-foot {
+      margin-top: auto;
+      padding: 14px 10px 0;
+      border-top: 1px solid var(--wire);
+    }
+
+    .sb-sh {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .sb-s {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--ff-m);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    kbd {
+      padding: 2px 6px;
+      background: var(--raise);
+      border: 1px solid var(--rim);
+      border-radius: 5px;
+      font-family: var(--ff-m);
+      font-size: 9px;
+      color: var(--text-sub);
+    }
+
+    /* CONTENT */
+    .content {
+      grid-column: 2;
+      padding: 36px 40px 52px;
+      overflow-y: auto;
+      min-height: calc(100vh - 66px);
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: pIn .3s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @keyframes pIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* PAGE HEADER */
+    .ph {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      gap: 20px;
+    }
+
+    .ph-ey {
+      font-family: var(--ff-m);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--gold);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .ph-ti {
+      font-family: var(--ff-d);
+      font-size: 32px;
+      letter-spacing: -.5px;
+      line-height: 1.1;
+    }
+
+    .ph-ti em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .ph-su {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 5px;
+    }
+
+    /* STAT CARDS */
+    .sg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .sc {
+      position: relative;
+      background: var(--layer);
+      border: 1px solid var(--wire);
+      border-radius: var(--r);
+      padding: 22px 22px 20px;
+      overflow: hidden;
+      transition: border-color .25s, transform .2s;
+      cursor: default;
+    }
+
+    .sc:hover {
+      border-color: var(--wire2);
+      transform: translateY(-2px);
+    }
+
+    .sc::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .1), transparent);
+    }
+
+    .sc-strip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      width: 60%;
+      border-radius: 0 3px 0 0;
+    }
+
+    .sc.go .sc-strip {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .sc.ic .sc-strip {
+      background: linear-gradient(90deg, var(--ice), transparent);
+    }
+
+    .sc.mi .sc-strip {
+      background: linear-gradient(90deg, var(--mint), transparent);
+    }
+
+    .sc.ro .sc-strip {
+      background: linear-gradient(90deg, var(--rose), transparent);
+    }
+
+    .sc.go::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(240, 192, 96, .07), transparent 60%);
+    }
+
+    .sc.ic::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(126, 184, 247, .08), transparent 60%);
+    }
+
+    .sc.mi::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(80, 227, 164, .07), transparent 60%);
+    }
+
+    .sc.ro::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(240, 122, 122, .07), transparent 60%);
+    }
+
+    .sc-lbl {
+      font-family: var(--ff-m);
+      font-size: 9.5px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      position: relative;
+    }
+
+    .sc-val {
+      font-family: var(--ff-d);
+      font-size: 46px;
+      line-height: 1;
+      margin: 8px 0 4px;
+      position: relative;
+    }
+
+    .sc.go .sc-val {
+      color: var(--gold);
+    }
+
+    .sc.ic .sc-val {
+      color: var(--ice);
+    }
+
+    .sc.mi .sc-val {
+      color: var(--mint);
+    }
+
+    .sc.ro .sc-val {
+      color: var(--rose);
+    }
+
+    .sc-tr {
+      font-size: 11px;
+      color: var(--text-dim);
+      position: relative;
+    }
+
+    .sc-bg {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-family: var(--ff-d);
+      font-size: 68px;
+      line-height: 1;
+      opacity: .04;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .sc.go .sc-bg {
+      color: var(--gold);
+    }
+
+    .sc.ic .sc-bg {
+      color: var(--ice);
+    }
+
+    .sc.mi .sc-bg {
+      color: var(--mint);
+    }
+
+    .sc.ro .sc-bg {
+      color: var(--rose);
+    }
+
+    /* CARD */
+    .card {
+      background: var(--layer);
+      border: 1px solid var(--wire);
+      border-radius: var(--r);
+      margin-bottom: 22px;
+      box-shadow: var(--sc);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .07), transparent);
+      pointer-events: none;
+    }
+
+    .ch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px 0;
+      margin-bottom: 16px;
+    }
+
+    .ct {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.1px;
+    }
+
+    .cs {
+      font-family: var(--ff-m);
+      font-size: 9.5px;
+      color: var(--text-dim);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .cb {
+      padding: 0 22px 20px;
+    }
+
+    /* TABLE */
+    .tw {
+      overflow-x: auto;
+    }
+
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .tbl thead tr {
+      border-top: 1px solid var(--wire);
+      border-bottom: 1px solid var(--wire);
+    }
+
+    .tbl th {
+      padding: 10px 16px;
+      font-family: var(--ff-m);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-align: left;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, .015);
+    }
+
+    .tbl td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--wire);
+      color: var(--text);
+      vertical-align: middle;
+      transition: background .12s;
+    }
+
+    .tbl tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tbl tbody tr {
+      animation: rIn .35s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .tbl tbody tr:hover td {
+      background: rgba(255, 255, 255, .03);
+    }
+
+    @keyframes rIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .te {
+      text-align: center;
+      padding: 52px 20px !important;
+      color: var(--text-dim);
+      font-family: var(--ff-m);
+      font-size: 11px;
+    }
+
+    .te-ic {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 10px;
+      opacity: .25;
+    }
+
+    .nc {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .av {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--lift), var(--rim));
+      color: var(--text-sub);
+      border: 1px solid var(--wire);
+    }
+
+    .np {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .ns {
+      font-family: var(--ff-m);
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 1px;
+    }
+
+    .tr-in td:first-child {
+      border-left: 2px solid var(--mint);
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-family: var(--ff-m);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+
+    .bd {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .bmi {
+      background: rgba(80, 227, 164, .12);
+      color: var(--mint);
+      border: 1px solid rgba(80, 227, 164, .2);
+    }
+
+    .bmi .bd {
+      background: var(--mint);
+      box-shadow: 0 0 6px var(--mint);
+    }
+
+    .bro {
+      background: rgba(240, 122, 122, .12);
+      color: var(--rose);
+      border: 1px solid rgba(240, 122, 122, .2);
+    }
+
+    .bro .bd {
+      background: var(--rose);
+    }
+
+    .bgo {
+      background: rgba(240, 192, 96, .12);
+      color: var(--gold);
+      border: 1px solid rgba(240, 192, 96, .2);
+    }
+
+    .bgo .bd {
+      background: var(--gold);
+      animation: blink 2.4s infinite;
+    }
+
+    .bic {
+      background: rgba(126, 184, 247, .12);
+      color: var(--ice);
+      border: 1px solid rgba(126, 184, 247, .2);
+    }
+
+    .bic .bd {
+      background: var(--ice);
+    }
+
+    .bvi {
+      background: rgba(180, 157, 255, .12);
+      color: var(--violet);
+      border: 1px solid rgba(180, 157, 255, .2);
+    }
+
+    .bvi .bd {
+      background: var(--violet);
+    }
+
+    .dur {
+      display: inline-block;
+      padding: 3px 10px;
+      background: var(--raise);
+      border: 1px solid var(--rim);
+      border-radius: 8px;
+      font-family: var(--ff-m);
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 20px;
+      border-radius: var(--rb);
+      font-family: var(--ff-b);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all .18s cubic-bezier(.4, 0, .2, 1);
+      position: relative;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(.97);
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .bg {
+      background: linear-gradient(135deg, var(--gold) 0%, #e8a030 100%);
+      color: var(--ink);
+      box-shadow: 0 0 28px rgba(240, 192, 96, .2), 0 2px 8px rgba(0, 0, 0, .3);
+      border-color: rgba(255, 255, 255, .1);
+    }
+
+    .bg:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 36px rgba(240, 192, 96, .25), 0 4px 16px rgba(0, 0, 0, .3);
+    }
+
+    .bo {
+      background: transparent;
+      border-color: var(--wire2);
+      color: var(--text-sub);
+    }
+
+    .bo:hover {
+      border-color: var(--rim);
+      color: var(--text);
+      background: var(--raise);
+    }
+
+    .bmt {
+      background: rgba(80, 227, 164, .12);
+      border-color: rgba(80, 227, 164, .25);
+      color: var(--mint);
+    }
+
+    .bmt:hover {
+      background: rgba(80, 227, 164, .2);
+    }
+
+    .brs {
+      background: rgba(240, 122, 122, .1);
+      border-color: rgba(240, 122, 122, .25);
+      color: var(--rose);
+    }
+
+    .brs:hover {
+      background: rgba(240, 122, 122, .18);
+    }
+
+    .btn.sm {
+      padding: 6px 13px;
+      font-size: 11.5px;
+      border-radius: 9px;
+    }
+
+    .btn.xs {
+      padding: 4px 10px;
+      font-size: 10px;
+      border-radius: 7px;
+    }
+
+    /* FORMS */
+    .fg2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .ff {
+      grid-column: 1/-1;
+    }
+
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .fl {
+      font-family: var(--ff-m);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .fl em {
+      color: var(--gold);
+      font-style: normal;
+      margin-left: 2px;
+    }
+
+    .fi,
+    .fs {
+      background: var(--deep);
+      border: 1px solid var(--wire2);
+      border-radius: var(--ri);
+      color: var(--text);
+      font-family: var(--ff-b);
+      font-size: 13.5px;
+      padding: 11px 15px;
+      width: 100%;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .fi::placeholder {
+      color: var(--text-ghost);
+    }
+
+    .fi:focus,
+    .fs:focus {
+      border-color: rgba(240, 192, 96, .5);
+      box-shadow: 0 0 0 3px rgba(240, 192, 96, .06);
+    }
+
+    .fi:hover:not(:focus),
+    .fs:hover:not(:focus) {
+      border-color: var(--rim);
+    }
+
+    .fs option {
+      background: var(--deep);
+      color: var(--text);
+    }
+
+    .fr {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .fr .fg {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .fa {
+      margin-top: 24px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* ALERT */
+    .al {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      animation: alIn .25s ease;
+    }
+
+    .al.show {
+      display: flex;
+    }
+
+    @keyframes alIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .al-ok {
+      background: rgba(80, 227, 164, .08);
+      border: 1px solid rgba(80, 227, 164, .2);
+      color: var(--mint);
+    }
+
+    .al-er {
+      background: rgba(240, 122, 122, .08);
+      border: 1px solid rgba(240, 122, 122, .2);
+      color: var(--rose);
+    }
+
+    /* MODAL */
+    .mov {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 8, 15, .78);
+      backdrop-filter: blur(12px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mov.open {
+      display: flex;
+      animation: mf .22s ease;
+    }
+
+    @keyframes mf {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    .modal {
+      background: var(--layer);
+      border: 1px solid var(--wire2);
+      border-radius: 22px;
+      padding: 32px 34px;
+      width: 520px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 32px 96px rgba(0, 0, 0, .7);
+      animation: ms .3s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @keyframes ms {
+      from {
+        opacity: 0;
+        transform: scale(.95) translateY(12px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .mh {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .mt {
+      font-family: var(--ff-d);
+      font-size: 22px;
+      letter-spacing: -.3px;
+    }
+
+    .mc {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--wire);
+      background: var(--raise);
+      color: var(--text-sub);
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+    }
+
+    .mc:hover {
+      background: var(--lift);
+      color: var(--text);
+    }
+
+    /* DROPDOWN */
+    .ddw {
+      position: relative;
+      display: inline-block;
+    }
+
+    .ddm {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--raise);
+      border: 1px solid var(--wire2);
+      border-radius: 14px;
+      padding: 6px;
+      min-width: 168px;
+      z-index: 300;
+      display: none;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .04) inset;
+    }
+
+    .ddm.open {
+      display: block;
+      animation: dd .15s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @keyframes dd {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(.97)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .ddi {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-sub);
+      transition: all .12s;
+    }
+
+    .ddi:hover {
+      background: var(--lift);
+      color: var(--text);
+    }
+
+    .ddi.d {
+      color: var(--rose);
+    }
+
+    .ddi.d:hover {
+      background: rgba(240, 122, 122, .1);
+    }
+
+    /* TOAST */
+    #tr {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--raise);
+      border: 1px solid var(--wire2);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+      animation: ti .35s cubic-bezier(.22, 1, .36, 1);
+      pointer-events: all;
+      min-width: 260px;
+      max-width: 340px;
+    }
+
+    @keyframes ti {
+      from {
+        opacity: 0;
+        transform: translateX(20px) scale(.95)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .tok {
+      border-color: rgba(80, 227, 164, .25);
+    }
+
+    .ter {
+      border-color: rgba(240, 122, 122, .25);
+    }
+
+    .tin {
+      border-color: rgba(240, 192, 96, .25);
+    }
+
+    /* REPORT BAR */
+    .rb {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .rc {
+      background: var(--deep);
+      border: 1px solid var(--wire);
+      border-radius: 14px;
+      padding: 16px 18px;
+      text-align: center;
+      transition: border-color .2s;
+    }
+
+    .rc:hover {
+      border-color: var(--wire2);
+    }
+
+    .rv {
+      font-family: var(--ff-d);
+      font-size: 32px;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .rl {
+      font-family: var(--ff-m);
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* TIMEBAR */
+    .tb {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--deep);
+      border: 1px solid rgba(240, 192, 96, .15);
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
+    .tb-l {
+      font-family: var(--ff-m);
+      font-size: 9.5px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .tb-v {
+      font-family: var(--ff-m);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gold);
+    }
+
+    /* PARTICLES */
+    #ptcl {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .pt {
+      position: absolute;
+      bottom: -8px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: rise linear infinite;
+    }
+
+    @keyframes rise {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(1)
+      }
+
+      10% {
+        opacity: .5
+      }
+
+      90% {
+        opacity: .1
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-100vh) scale(.5)
+      }
+    }
+
+    /* OFFLINE BANNER */
+    .offline-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 20px;
+      background: rgba(240, 122, 122, .12);
+      border: 1px solid rgba(240, 122, 122, .25);
+      border-radius: 14px;
+      margin-bottom: 22px;
+      font-size: 13px;
+      color: var(--rose);
+      animation: alIn .25s ease;
+    }
+
+    .offline-bar.show {
+      display: flex;
+    }
+
+    .offline-bar button {
+      padding: 5px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(240, 122, 122, .3);
+      background: rgba(240, 122, 122, .15);
+      color: var(--rose);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background .15s;
+    }
+
+    .offline-bar button:hover {
+      background: rgba(240, 122, 122, .25);
+    }
+
+    /* HAMBURGER (mobile) */
+    .hdr-ham {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--wire);
+      background: var(--layer);
+      color: var(--text-sub);
+      cursor: pointer;
+      font-size: 18px;
+      align-items: center;
+      justify-content: center;
+      margin-left: 12px;
+      transition: all .15s;
+    }
+
+    .hdr-ham:hover {
+      background: var(--raise);
+      color: var(--text);
+    }
+
+    /* RESPONSIVE */
+    @media(max-width:768px) {
+      .hdr-ham {
+        display: flex;
+      }
+
+      .hdr-logo {
+        width: auto;
+        border-right: none;
+        padding: 0 12px;
+      }
+
+      .hdr-ltag {
+        display: none;
+      }
+
+      .hdr-r .chip:first-child {
+        display: none;
+      }
+
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sb {
+        transform: translateX(-100%);
+        transition: transform .28s cubic-bezier(.4, 0, .2, 1);
+        z-index: 300;
+      }
+
+      .sb.mob-open {
+        transform: translateX(0);
+      }
+
+      .content {
+        grid-column: 1;
+        padding: 20px 16px 40px;
+      }
+
+      .sg {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .ph {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .rb {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .fg2 {
+        grid-template-columns: 1fr;
+      }
+
+      .fr {
+        flex-direction: column;
+      }
+
+      div[style*="grid-template-columns:1fr 1fr;gap:22px"] {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    @media(max-width:420px) {
+      .sg {
+        grid-template-columns: 1fr;
+      }
+
+      .rb {
+        grid-template-columns: 1fr;
+      }
+
+      .hdr {
+        padding: 0 10px 0 0;
+      }
+    }
+
+    @media print {
+
+      .orb,
+      .hdr,
+      .sb,
+      #ptcl,
+      .btn,
+      #tr,
+      .offline-bar,
+      .hdr-ham {
+        display: none !important;
+      }
+
+      .shell {
+        grid-template-columns: 1fr;
+        padding-top: 0;
+      }
+
+      body {
+        background: #fff;
+        color: #000;
+      }
+
+      .page {
+        display: block !important;
+      }
+
+      .card,
+      .sc {
+        border: 1px solid #ccc;
+        box-shadow: none;
+        background: #fff;
+      }
+
+      .tbl th,
+      .tbl td {
+        color: #000;
+        border-color: #ccc;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div id="ptcl"></div>
+  <div id="tr"></div>
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <button class="hdr-ham" id="ham" onclick="toggleSidebar()">☰</button>
+    <div class="hdr-logo">
+      <div class="hdr-lmark">🪪</div>
+      <div>
+        <div class="hdr-lname">Visitor<em>Log</em></div>
+        <div class="hdr-ltag">Intelligent Access</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <div class="hdr-r">
+      <div class="chip" id="conn-chip">
+        <div class="pip"></div><span id="conn-lbl">Connecting…</span>
+      </div>
+      <div class="chip">
+        <div class="pip amber"></div><span id="pill-in">0 inside</span>
+      </div>
+      <div class="hdr-clock" id="hclock">00:00:00</div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- SIDEBAR -->
+    <aside class="sb">
+      <div class="sb-sec" style="margin-top:0">Overview</div>
+      <button class="sb-btn active" id="nb-dashboard" onclick="go('dashboard')"><span
+          class="sb-ic">⬡</span>Dashboard</button>
+      <div class="sb-sec">Manage</div>
+      <button class="sb-btn" id="nb-entry" onclick="go('entry')"><span class="sb-ic">＋</span>New Entry</button>
+      <button class="sb-btn" id="nb-exit" onclick="go('exit')"><span class="sb-ic">↗</span>Mark Exit<span
+          class="sb-badge" id="nb-cnt">0</span></button>
+      <button class="sb-btn" id="nb-visitors" onclick="go('visitors')"><span class="sb-ic">◎</span>Visitors</button>
+      <div class="sb-sec">Records</div>
+      <button class="sb-btn" id="nb-log" onclick="go('log')"><span class="sb-ic">≡</span>Visit Log</button>
+      <button class="sb-btn" id="nb-report" onclick="go('report')"><span class="sb-ic">◫</span>Daily Report</button>
+      <div class="sb-foot">
+        <div class="sb-sh">
+          <div class="sb-s"><kbd>D</kbd>Dashboard</div>
+          <div class="sb-s"><kbd>E</kbd>Entry</div>
+          <div class="sb-s"><kbd>X</kbd>Exit</div>
+          <div class="sb-s"><kbd>V</kbd>Visitors</div>
+          <div class="sb-s"><kbd>L</kbd>Log</div>
+          <div class="sb-s"><kbd>R</kbd>Report</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="content">
+
+      <!-- OFFLINE BANNER -->
+      <div class="offline-bar" id="offline-bar">
+        <span>⚠ Server is offline — data may be stale</span>
+        <button onclick="load()">↺ Retry</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="ph">
+          <div>
+            <div class="ph-ey">Overview</div>
+            <div class="ph-ti" id="greeting">Good <em>Day</em></div>
+            <div class="ph-su">Live visitor status at a glance</div>
+          </div>
+          <button class="btn bg" onclick="go('entry')"><span>＋</span>Register Entry</button>
+        </div>
+        <div class="sg">
+          <div class="sc go">
+            <div class="sc-lbl">Today's Visits</div>
+            <div class="sc-val" id="st">—</div>
+            <div class="sc-tr">Recorded today</div>
+            <div class="sc-bg" id="sbg-t">—</div>
+            <div class="sc-strip"></div>
+          </div>
+          <div class="sc ic">
+            <div class="sc-lbl">Currently Inside</div>
+            <div class="sc-val" id="si">—</div>
+            <div class="sc-tr">Active visitors</div>
+            <div class="sc-bg" id="sbg-i">—</div>
+            <div class="sc-strip"></div>
+          </div>
+          <div class="sc mi">
+            <div class="sc-lbl">Total Visits</div>
+            <div class="sc-val" id="sv">—</div>
+            <div class="sc-tr">All time</div>
+            <div class="sc-bg" id="sbg-v">—</div>
+            <div class="sc-strip"></div>
+          </div>
+          <div class="sc ro">
+            <div class="sc-lbl">Unique Visitors</div>
+            <div class="sc-val" id="su">—</div>
+            <div class="sc-tr">Distinct profiles</div>
+            <div class="sc-bg" id="sbg-u">—</div>
+            <div class="sc-strip"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch">
+            <div>
+              <div class="ct">Currently Inside</div>
+              <div class="cs">Active — not yet exited</div>
+            </div>
+            <button class="btn bo sm" onclick="load()">↺ Refresh</button>
+          </div>
+          <div class="tw">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Visitor</th>
+                  <th>Purpose</th>
+                  <th>Meeting</th>
+                  <th>Entry Time</th>
+                  <th>Duration</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="dtb">
+                <tr>
+                  <td colspan="7" class="te"><span class="te-ic">◎</span>Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW ENTRY -->
+      <div class="page" id="page-entry">
+        <div class="ph">
+          <div>
+            <div class="ph-ey">Register</div>
+            <div class="ph-ti">New <em>Entry</em></div>
+            <div class="ph-su">Record visitor arrival — entry time is set automatically</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;">
+          <div class="card">
+            <div class="ch">
+              <div>
+                <div class="ct">Visitor Details</div>
+                <div class="cs">All fields required</div>
+              </div>
+            </div>
+            <div class="cb">
+              <div id="ea" class="al"></div>
+              <div class="fg2">
+                <div class="fg"><label class="fl">Full Name <em>*</em></label><input type="text" id="en" class="fi"
+                    placeholder="e.g. Arjun Sharma"></div>
+                <div class="fg"><label class="fl">Phone <em>*</em></label><input type="tel" id="ep" class="fi"
+                    placeholder="10-digit number" maxlength="10"></div>
+                <div class="fg ff"><label class="fl">Purpose of Visit <em>*</em></label>
+                  <select id="epu" class="fs">
+                    <option value="">— Select purpose —</option>
+                    <option>Meeting / Interview</option>
+                    <option>Document Submission</option>
+                    <option>Admission Inquiry</option>
+                    <option>Fee Payment</option>
+                    <option>Parent–Teacher Meeting</option>
+                    <option>Placement / Internship</option>
+                    <option>Library Access</option>
+                    <option>Hostel Inquiry</option>
+                    <option>Delivery</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="fg ff"><label class="fl">Person to Meet <em>*</em></label><input type="text" id="em"
+                    class="fi" placeholder="e.g. Dr. Rajesh Verma"></div>
+              </div>
+              <div class="fa">
+                <button class="btn bg" id="esub" onclick="submitEntry()">＋ Register Entry</button>
+                <button class="btn bo" onclick="resetEntry()">↺ Clear</button>
+              </div>
+              <div class="tb">
+                <div class="tb-l">System Time</div>
+                <div class="tb-v" id="etl">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch">
+              <div>
+                <div class="ct">Recent Today</div>
+                <div class="cs">Latest entries</div>
+              </div>
+              <button class="btn bo xs" onclick="renderRecent()">↺</button>
+            </div>
+            <div class="tw">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Meeting</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="rtb">
+                  <tr>
+                    <td colspan="4" class="te"><span class="te-ic">○</span>No entries yet</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MARK EXIT -->
+      <div class="page" id="page-exit">
+        <div class="ph">
+          <div>
+            <div class="ph-ey">Departure</div>
+            <div class="ph-ti">Mark <em>Exit</em></div>
+            <div class="ph-su">Record visitor departure time</div>
+          </div>
+          <button class="btn bo sm" onclick="renderExit()">↺ Refresh</button>
+        </div>
+        <div class="card" style="max-width:440px;margin-bottom:22px;">
+          <div class="ch">
+            <div class="ct">Quick Exit by ID</div>
+          </div>
+          <div class="cb">
+            <div id="qea" class="al"></div>
+            <div class="fr">
+              <div class="fg"><label class="fl">Visit Log ID</label>
+                <input type="number" id="qid" class="fi" placeholder="Enter log ID…">
+              </div>
+              <button class="btn bmt" onclick="quickExit()" style="flex-shrink:0">↗ Exit</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch">
+            <div>
+              <div class="ct">Visitors Inside</div>
+              <div class="cs" id="exsub">Loading…</div>
+            </div>
+          </div>
+          <div id="exma" class="al" style="margin:0 22px"></div>
+          <div class="tw">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Log ID</th>
+                  <th>Visitor</th>
+                  <th>Purpose</th>
+                  <th>Meeting</th>
+                  <th>Entry Time</th>
+                  <th>Inside For</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="extb">
+                <tr>
+                  <td colspan="7" class="te"><span class="te-ic">✓</span>Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISITORS -->
+      <div class="page" id="page-visitors">
+        <div class="ph">
+          <div>
+            <div class="ph-ey">Registry</div>
+            <div class="ph-ti">All <em>Visitors</em></div>
+            <div class="ph-su">Complete visitor profile database</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch">
+            <div class="ct">Visitor Registry</div>
+          </div>
+          <div class="cb" style="padding-bottom:14px">
+            <div class="fr" style="margin-bottom:16px">
+              <div class="fg"><label class="fl">Search</label><input type="text" id="vs" class="fi"
+                  placeholder="Name or phone…" oninput="renderVis()"></div>
+              <div class="fg" style="min-width:190px"><label class="fl">Purpose</label>
+                <select id="vfp" class="fs" onchange="renderVis()">
+                  <option value="">All purposes</option>
+                  <option>Meeting / Interview</option>
+                  <option>Document Submission</option>
+                  <option>Admission Inquiry</option>
+                  <option>Fee Payment</option>
+                  <option>Parent–Teacher Meeting</option>
+                  <option>Placement / Internship</option>
+                  <option>Library Access</option>
+                  <option>Hostel Inquiry</option>
+                  <option>Delivery</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="tw">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Visitor ID</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Purpose</th>
+                  <th>Registered</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="vtb">
+                <tr>
+                  <td colspan="6" class="te"><span class="te-ic">◎</span>Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="page" id="page-log">
+        <div class="ph">
+          <div>
+            <div class="ph-ey">History</div>
+            <div class="ph-ti">Visit <em>Log</em></div>
+            <div class="ph-su">Complete visit history with filters</div>
+          </div>
+          <div style="display:flex;gap:8px"><button class="btn bo sm" onclick="exportCSV('log')">⬇ CSV</button><button
+              class="btn bo sm" onclick="window.print()">🖨 Print</button></div>
+        </div>
+        <div class="card">
+          <div class="ch">
+            <div class="ct">All Records</div>
+          </div>
+          <div class="cb" style="padding-bottom:14px">
+            <div class="fr" style="margin-bottom:16px">
+              <div class="fg"><label class="fl">Search</label><input type="text" id="ls" class="fi"
+                  placeholder="Name or host…" oninput="renderLog()"></div>
+              <div class="fg" style="min-width:140px"><label class="fl">Status</label>
+                <select id="lfs" class="fs" onchange="renderLog()">
+                  <option value="">All</option>
+                  <option>Inside</option>
+                  <option>Exited</option>
+                </select>
+              </div>
+              <div class="fg" style="min-width:160px"><label class="fl">Date</label><input type="date" id="lfd"
+                  class="fi" onchange="renderLog()"></div>
+            </div>
+          </div>
+          <div class="tw">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Visitor</th>
+                  <th>Purpose</th>
+                  <th>Meeting</th>
+                  <th>Entry</th>
+                  <th>Exit</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="ltb">
+                <tr>
+                  <td colspan="9" class="te"><span class="te-ic">≡</span>Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORT -->
+      <div class="page" id="page-report">
+        <div class="ph">
+          <div>
+            <div class="ph-ey">Analytics</div>
+            <div class="ph-ti">Daily <em>Report</em></div>
+            <div class="ph-su">Visitor summary by date</div>
+          </div>
+          <div style="display:flex;gap:8px"><button class="btn bo sm" onclick="exportCSV('report')">⬇
+              CSV</button><button class="btn bo sm" onclick="window.print()">🖨 Print</button></div>
+        </div>
+        <div class="card" style="max-width:620px;margin-bottom:22px">
+          <div class="ch">
+            <div class="ct">Select Date</div>
+          </div>
+          <div class="cb">
+            <div class="fr">
+              <div class="fg"><label class="fl">Report Date</label><input type="date" id="rdt" class="fi"
+                  style="max-width:220px"></div>
+              <button class="btn bg" onclick="genReport()">◫ Generate</button>
+              <button class="btn bo" onclick="rToday()">Today</button>
+              <button class="btn bo" onclick="rYest()">Yesterday</button>
+            </div>
+          </div>
+        </div>
+        <div class="rb" id="rbar" style="display:none">
+          <div class="rc">
+            <div class="rv" id="rrt" style="color:var(--gold)">0</div>
+            <div class="rl">Total</div>
+          </div>
+          <div class="rc">
+            <div class="rv" id="rre" style="color:var(--mint)">0</div>
+            <div class="rl">Exited</div>
+          </div>
+          <div class="rc">
+            <div class="rv" id="rri" style="color:var(--gold)">0</div>
+            <div class="rl">Still Inside</div>
+          </div>
+          <div class="rc">
+            <div class="rv" id="rra" style="color:var(--violet)">—</div>
+            <div class="rl">Avg Duration</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch">
+            <div class="ct" id="rtitle">Select a date to generate</div>
+          </div>
+          <div class="tw">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ID</th>
+                  <th>Visitor</th>
+                  <th>Purpose</th>
+                  <th>Meeting</th>
+                  <th>Entry</th>
+                  <th>Exit</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="rrb">
+                <tr>
+                  <td colspan="9" class="te"><span class="te-ic">◫</span>Select a date above</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL: EDIT VISITOR -->
+  <div class="mov" id="mev">
+    <div class="modal">
+      <div class="mh">
+        <div class="mt">Edit Visitor</div><button class="mc" onclick="cM('mev')">✕</button>
+      </div>
+      <div id="meva" class="al"></div>
+      <input type="hidden" id="evid">
+      <div class="fg2">
+        <div class="fg"><label class="fl">Full Name</label><input type="text" id="evn" class="fi"></div>
+        <div class="fg"><label class="fl">Phone</label><input type="tel" id="evp" class="fi" maxlength="10"></div>
+        <div class="fg ff"><label class="fl">Purpose</label><input type="text" id="evpu" class="fi"></div>
+      </div>
+      <div class="fa"><button class="btn bg" onclick="saveEdit()">✓ Save Changes</button><button class="btn bo"
+          onclick="cM('mev')">Cancel</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW VISIT -->
+  <div class="mov" id="mnv">
+    <div class="modal">
+      <div class="mh">
+        <div class="mt">Record New Visit</div><button class="mc" onclick="cM('mnv')">✕</button>
+      </div>
+      <div id="mnva" class="al"></div>
+      <input type="hidden" id="nvid">
+      <div class="fg2">
+        <div class="fg ff"><label class="fl">Visitor</label><input type="text" id="nvlbl" class="fi" disabled></div>
+        <div class="fg ff"><label class="fl">Person to Meet <em>*</em></label><input type="text" id="nvptm" class="fi"
+            placeholder="Name of host"></div>
+      </div>
+      <div class="fa"><button class="btn bg" onclick="saveNewVisit()">＋ Record Entry</button><button class="btn bo"
+          onclick="cM('mnv')">Cancel</button></div>
+    </div>
+  </div>
+
+  <script>
+    const DB = { visitors: [], visit_log: [] };
+    const BASE = (location.protocol === 'file:' || location.origin === 'null') ? 'http://localhost:3000/api' : location.origin + '/api';
+    let ok = false;
+    let refreshTimer = null;
+
+    // XSS escape helper
+    function esc(s) { if (s === null || s === undefined) return ''; const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+
+    async function load() {
+      try {
+        const r = await fetch(`${BASE}/init`, { signal: AbortSignal.timeout(3000) });
+        const d = await r.json();
+        if (!d.success) throw new Error();
+        DB.visitors = d.visitors || []; DB.visit_log = d.visit_log || []; ok = true;
+        setConn(true); setOffline(false); await loadStats(); renderAll();
+      } catch { ok = false; setConn(false); setOffline(true); renderAll(); }
+      // Auto-refresh every 30s
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(load, 30000);
+    }
+
+    function setOffline(show) {
+      const bar = document.getElementById('offline-bar');
+      if (bar) bar.classList.toggle('show', show);
+    }
+
+    function setConn(on) {
+      const ch = document.getElementById('conn-chip'), lb = document.getElementById('conn-lbl'), pp = ch.querySelector('.pip');
+      ch.style.borderColor = on ? 'rgba(80,227,164,0.2)' : 'rgba(240,122,122,0.2)';
+      pp.className = on ? 'pip' : 'pip off'; lb.textContent = on ? 'MySQL · Live' : 'Server Offline';
+    }
+
+    async function loadStats() {
+      try {
+        const r = await fetch(`${BASE}/stats`); const d = await r.json(); if (!d.success) return; const s = d.data;
+        cnt('st', s.visitsToday || 0, 'sbg-t'); cnt('si', s.currentlyInside || 0, 'sbg-i');
+        cnt('sv', s.totalVisits || 0, 'sbg-v'); cnt('su', s.uniqueVisitors || 0, 'sbg-u');
+        document.getElementById('pill-in').textContent = `${s.currentlyInside || 0} inside`;
+        document.getElementById('nb-cnt').textContent = s.currentlyInside || 0;
+      } catch { }
+    }
+
+    function renderAll() { renderDash(); renderExit(); renderVis(); renderLog(); renderRecent(); }
+
+    const p2 = n => String(n).padStart(2, '0');
+    function fT(dt) { if (!dt) return '—'; const d = new Date(dt); return `${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+    function fDT(dt) { if (!dt) return '—'; const d = new Date(dt); const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; return `${d.getDate()} ${m}, ${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+    function fDur(m) { if (m === null || m === undefined || isNaN(m)) return '—'; if (m < 60) return `${m}m`; return `${Math.floor(m / 60)}h ${m % 60}m`; }
+    function mAgo(dt) { return Math.floor((Date.now() - new Date(dt)) / 60000); }
+    function mBtw(a, b) { if (!a || !b) return null; return Math.floor((new Date(b) - new Date(a)) / 60000); }
+    function tod() { return new Date().toISOString().split('T')[0]; }
+    function gV(id) { return DB.visitors.find(v => v.visitorId === id) || {}; }
+    function ini(n) { return (n || '?').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
+
+    function cnt(id, target, bgId) {
+      const el = document.getElementById(id); if (!el) return;
+      const from = parseInt(el.textContent) || 0; if (from === target) { el.textContent = target; if (bgId) document.getElementById(bgId).textContent = target; return; }
+      const t0 = performance.now(), dur = 700;
+      function step(t) {
+        const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (target - from) * e);
+        if (p < 1) requestAnimationFrame(step); else { el.textContent = target; if (bgId) document.getElementById(bgId).textContent = target; }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function renderDash() {
+      const ac = DB.visit_log.filter(l => l.status === 'Inside');
+      const tb = document.getElementById('dtb');
+      if (!ac.length) { tb.innerHTML = `<tr><td colspan="7" class="te"><span class="te-ic">✓</span>No visitors currently inside</td></tr>`; return; }
+      tb.innerHTML = ac.map((l, i) => {
+        const v = gV(l.visitorId); return `<tr class="tr-in" style="animation-delay:${i * .04}s">
+        <td style="color:var(--text-dim);font-family:var(--ff-m);font-size:11px">${i + 1}</td>
+        <td><div class="nc"><div class="av">${ini(l.visitorName)}</div><div><div class="np">${esc(l.visitorName)}</div><div class="ns">${esc(v.phone) || '—'}</div></div></div></td>
+        <td><span class="badge bvi"><span class="bd"></span>${esc(v.purpose) || '—'}</span></td>
+        <td style="color:var(--text-sub)">${esc(l.personToMeet)}</td>
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--text-sub)">${fDT(l.entryTime)}</td>
+        <td><span class="dur">${fDur(mAgo(l.entryTime))}</span></td>
+        <td><button class="btn bmt sm" onclick="markExit(${l.id})">↗ Exit</button></td>
+      </tr>`;
+      }).join('');
+    }
+
+    async function submitEntry() {
+      const n = document.getElementById('en').value.trim(), p = document.getElementById('ep').value.trim(),
+        pu = document.getElementById('epu').value, m = document.getElementById('em').value.trim();
+      if (!n || !p || !pu || !m) return sA('ea', 'All four fields are required.', 'er');
+      if (!/^\d{10}$/.test(p)) return sA('ea', 'Phone must be exactly 10 digits.', 'er');
+      const btn = document.getElementById('esub'); btn.disabled = true; btn.textContent = 'Registering…';
+      try {
+        const vr = await fetch(`${BASE}/visitors`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: n, phone: p, purpose: pu }) });
+        const vd = await vr.json(); if (!vd.success) throw new Error(vd.message);
+        const er = await fetch(`${BASE}/visit-log/entry`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: vd.data.visitorId, personToMeet: m }) });
+        const ed = await er.json(); if (!ed.success) throw new Error(ed.message);
+        sA('ea', `Entry recorded — Log ID #${ed.data.id}`, 'ok'); resetEntry(); await load();
+      } catch (e) { sA('ea', e.message, 'er'); }
+      finally { btn.disabled = false; btn.textContent = '＋ Register Entry'; }
+    }
+    function resetEntry() { ['en', 'ep', 'em'].forEach(i => document.getElementById(i).value = ''); document.getElementById('epu').value = ''; }
+
+    function renderRecent() {
+      const t = tod(), rows = DB.visit_log.filter(l => new Date(l.entryTime).toISOString().split('T')[0] === t).slice(0, 10);
+      const tb = document.getElementById('rtb');
+      if (!rows.length) { tb.innerHTML = `<tr><td colspan="4" class="te"><span class="te-ic">○</span>No entries yet</td></tr>`; return; }
+      tb.innerHTML = rows.map((r, i) => `<tr style="animation-delay:${i * .04}s">
+        <td><div class="nc"><div class="av" style="width:26px;height:26px;font-size:10px">${ini(r.visitorName)}</div><span style="font-weight:600;font-size:13px">${esc(r.visitorName)}</span></div></td>
+        <td style="color:var(--text-sub);font-size:12px">${esc(r.personToMeet)}</td>
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--text-dim)">${fT(r.entryTime)}</td>
+        <td><span class="badge ${r.status === 'Inside' ? 'bmi' : 'bro'}"><span class="bd"></span>${esc(r.status)}</span></td>
+      </tr>`).join('');
+    }
+
+    function renderExit() {
+      const ac = DB.visit_log.filter(l => l.status === 'Inside');
+      document.getElementById('exsub').textContent = `${ac.length} VISITOR(S) CURRENTLY INSIDE`;
+      const tb = document.getElementById('extb');
+      if (!ac.length) { tb.innerHTML = `<tr><td colspan="7" class="te"><span class="te-ic">✓</span>No visitors currently inside</td></tr>`; return; }
+      tb.innerHTML = ac.map((l, i) => {
+        const v = gV(l.visitorId); return `<tr id="xr-${l.id}" style="animation-delay:${i * .04}s">
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--gold)">#${l.id}</td>
+        <td><div class="nc"><div class="av">${ini(l.visitorName)}</div><div><div class="np">${esc(l.visitorName)}</div><div class="ns">${esc(v.phone) || '—'}</div></div></div></td>
+        <td><span class="badge bvi"><span class="bd"></span>${esc(v.purpose) || '—'}</span></td>
+        <td style="color:var(--text-sub)">${esc(l.personToMeet)}</td>
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--text-sub)">${fDT(l.entryTime)}</td>
+        <td><span class="bgo badge" style="font-size:10px"><span class="bd"></span>${fDur(mAgo(l.entryTime))}</span></td>
+        <td><button class="btn bmt sm" onclick="markExit(${l.id})">↗ Mark Exit</button></td>
+      </tr>`;
+      }).join('');
+    }
+
+    async function markExit(id) {
+      if (!confirm(`Confirm exit for Visit Log #${id}?`)) return;
+      try {
+        const r = await fetch(`${BASE}/visit-log/${id}/exit`, { method: 'PUT' }); const d = await r.json();
+        if (!d.success) { toast(d.message, 'ter'); return; }
+        const row = document.getElementById(`xr-${id}`);
+        if (row) { row.style.opacity = '.2'; row.style.transform = 'translateX(8px)'; row.style.transition = 'all .4s'; }
+        toast('Exit recorded successfully', 'tok'); setTimeout(load, 450);
+      } catch (e) { toast('Error: ' + e.message, 'ter'); }
+    }
+
+    async function quickExit() {
+      const id = document.getElementById('qid').value; if (!id) return sA('qea', 'Please enter a visit log ID.', 'er');
+      try {
+        const r = await fetch(`${BASE}/visit-log/${id}/exit`, { method: 'PUT' }); const d = await r.json();
+        if (!d.success) return sA('qea', d.message, 'er');
+        sA('qea', `Exit recorded for Log #${id}`, 'ok'); document.getElementById('qid').value = ''; await load();
+      } catch (e) { sA('qea', e.message, 'er'); }
+    }
+
+    function renderVis() {
+      const q = (document.getElementById('vs').value || '').toLowerCase(), pu = document.getElementById('vfp').value;
+      let rows = DB.visitors;
+      if (q) rows = rows.filter(v => v.name.toLowerCase().includes(q) || v.phone.includes(q));
+      if (pu) rows = rows.filter(v => v.purpose === pu);
+      const tb = document.getElementById('vtb');
+      if (!rows.length) { tb.innerHTML = `<tr><td colspan="6" class="te"><span class="te-ic">◎</span>No visitors found</td></tr>`; return; }
+      tb.innerHTML = rows.map((v, i) => `<tr style="animation-delay:${i * .04}s">
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--gold)">${esc(v.visitorId)}</td>
+        <td><div class="nc"><div class="av">${ini(v.name)}</div><div><div class="np">${esc(v.name)}</div></div></div></td>
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--text-sub)">${esc(v.phone)}</td>
+        <td><span class="badge bic"><span class="bd"></span>${esc(v.purpose)}</span></td>
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--text-dim)">${fDT(v.createdAt)}</td>
+        <td><div class="ddw"><button class="btn bo xs" onclick="tDD(event,'dd-${v.id}')">⋯</button>
+          <div class="ddm" id="dd-${v.id}">
+            <div class="ddi" onclick="oNV('${esc(v.visitorId)}')">＋ New Visit</div>
+            <div class="ddi" onclick="oEV('${esc(v.visitorId)}')">✎ Edit</div>
+            <div class="ddi d" onclick="delVis('${esc(v.visitorId)}')">✕ Delete</div>
+          </div></div></td>
+      </tr>`).join('');
+    }
+
+    function renderLog() {
+      const q = (document.getElementById('ls').value || '').toLowerCase(), st = document.getElementById('lfs').value, dt = document.getElementById('lfd').value;
+      let rows = DB.visit_log;
+      if (q) rows = rows.filter(l => l.visitorName.toLowerCase().includes(q) || l.personToMeet.toLowerCase().includes(q));
+      if (st) rows = rows.filter(l => l.status === st);
+      if (dt) rows = rows.filter(l => new Date(l.entryTime).toISOString().split('T')[0] === dt);
+      const tb = document.getElementById('ltb');
+      if (!rows.length) { tb.innerHTML = `<tr><td colspan="9" class="te"><span class="te-ic">≡</span>No records match</td></tr>`; return; }
+      tb.innerHTML = rows.map((l, i) => {
+        const v = gV(l.visitorId), dur = l.exitTime ? mBtw(l.entryTime, l.exitTime) : null;
+        return `<tr style="animation-delay:${i * .04}s">
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--gold)">#${l.id}</td>
+        <td><div class="nc"><div class="av" style="width:28px;height:28px;font-size:10px">${ini(l.visitorName)}</div><div><div class="np">${esc(l.visitorName)}</div><div class="ns">${esc(v.phone) || '—'}</div></div></div></td>
+        <td><span class="badge bic" style="font-size:9px"><span class="bd"></span>${esc(v.purpose) || '—'}</span></td>
+        <td style="color:var(--text-sub);font-size:12px">${esc(l.personToMeet)}</td>
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--text-sub)">${fDT(l.entryTime)}</td>
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--text-dim)">${l.exitTime ? fDT(l.exitTime) : '<span style="color:var(--text-ghost)">—</span>'}</td>
+        <td><span class="dur">${l.exitTime ? fDur(dur) : fDur(mAgo(l.entryTime)) + '*'}</span></td>
+        <td><span class="badge ${l.status === 'Inside' ? 'bgo' : 'bro'}"><span class="bd"></span>${esc(l.status)}</span></td>
+        <td><button class="btn brs xs" onclick="delLog(${l.id})">✕</button></td>
+      </tr>`;
+      }).join('');
+    }
+
+    function genReport() {
+      const dt = document.getElementById('rdt').value; if (!dt) return;
+      const rows = DB.visit_log.filter(l => new Date(l.entryTime).toISOString().split('T')[0] === dt);
+      const ex = rows.filter(l => l.status === 'Exited'), ins = rows.filter(l => l.status === 'Inside');
+      const durs = ex.map(l => mBtw(l.entryTime, l.exitTime)).filter(d => d !== null);
+      const avg = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : null;
+      const lbl = new Date(dt).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('rtitle').textContent = `Visitor Log — ${lbl}`;
+      document.getElementById('rrt').textContent = rows.length; document.getElementById('rre').textContent = ex.length;
+      document.getElementById('rri').textContent = ins.length; document.getElementById('rra').textContent = avg !== null ? fDur(avg) : '—';
+      document.getElementById('rbar').style.display = 'grid';
+      const tb = document.getElementById('rrb');
+      if (!rows.length) { tb.innerHTML = `<tr><td colspan="9" class="te"><span class="te-ic">◫</span>No records for this date</td></tr>`; return; }
+      tb.innerHTML = rows.map((l, i) => {
+        const v = gV(l.visitorId), dur = l.exitTime ? mBtw(l.entryTime, l.exitTime) : null;
+        return `<tr style="animation-delay:${i * .04}s">
+        <td style="color:var(--text-dim);font-size:11px">${i + 1}</td>
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--gold)">#${l.id}</td>
+        <td><strong>${esc(l.visitorName)}</strong></td>
+        <td><span class="badge bic" style="font-size:9px"><span class="bd"></span>${esc(v.purpose) || '—'}</span></td>
+        <td style="color:var(--text-sub);font-size:12px">${esc(l.personToMeet)}</td>
+        <td style="font-family:var(--ff-m);font-size:11px">${fT(l.entryTime)}</td>
+        <td style="font-family:var(--ff-m);font-size:11px;color:var(--text-dim)">${l.exitTime ? fT(l.exitTime) : '—'}</td>
+        <td><span class="dur">${dur !== null ? fDur(dur) : '—'}</span></td>
+        <td><span class="badge ${l.status === 'Inside' ? 'bgo' : 'bro'}"><span class="bd"></span>${esc(l.status)}</span></td>
+      </tr>`;
+      }).join('');
+    }
+    function rToday() { document.getElementById('rdt').value = tod(); genReport(); }
+    function rYest() { const d = new Date(); d.setDate(d.getDate() - 1); document.getElementById('rdt').value = d.toISOString().split('T')[0]; genReport(); }
+
+    function oEV(vid) {
+      const v = DB.visitors.find(x => x.visitorId === vid); if (!v) return;
+      document.getElementById('evid').value = v.visitorId; document.getElementById('evn').value = v.name;
+      document.getElementById('evp').value = v.phone; document.getElementById('evpu').value = v.purpose; oM('mev');
+    }
+    async function saveEdit() {
+      const id = document.getElementById('evid').value, n = document.getElementById('evn').value.trim(),
+        p = document.getElementById('evp').value.trim(), pu = document.getElementById('evpu').value.trim();
+      if (!n || !p || !pu) return sA('meva', 'All fields required.', 'er');
+      try {
+        const r = await fetch(`${BASE}/visitors/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: n, phone: p, purpose: pu }) });
+        const d = await r.json(); if (!d.success) return sA('meva', d.message, 'er');
+        cM('mev'); toast('Visitor updated', 'tok'); await load();
+      } catch (e) { sA('meva', e.message, 'er'); }
+    }
+    async function delVis(vid) {
+      const v = DB.visitors.find(x => x.visitorId === vid); if (!confirm(`Delete "${v?.name}"? This removes all their visit records.`)) return;
+      try {
+        const r = await fetch(`${BASE}/visitors/${encodeURIComponent(vid)}`, { method: 'DELETE' }); const d = await r.json();
+        if (!d.success) { toast(d.message, 'ter'); return; } toast(d.message, 'tok'); await load();
+      } catch (e) { toast(e.message, 'ter'); }
+    }
+    function oNV(vid) {
+      const v = DB.visitors.find(x => x.visitorId === vid); if (!v) return;
+      document.getElementById('nvid').value = v.visitorId; document.getElementById('nvlbl').value = `${v.name} · ${v.phone}`;
+      document.getElementById('nvptm').value = ''; oM('mnv');
+    }
+    async function saveNewVisit() {
+      const vid = document.getElementById('nvid').value, ptm = document.getElementById('nvptm').value.trim();
+      if (!ptm) return sA('mnva', 'Person to meet is required.', 'er');
+      try {
+        const r = await fetch(`${BASE}/visit-log/entry`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: vid, personToMeet: ptm }) });
+        const d = await r.json(); if (!d.success) return sA('mnva', d.message, 'er');
+        cM('mnv'); toast('Entry recorded', 'tok'); await load();
+      } catch (e) { sA('mnva', e.message, 'er'); }
+    }
+    async function delLog(id) {
+      if (!confirm(`Delete visit log entry #${id}?`)) return;
+      try {
+        const r = await fetch(`${BASE}/visit-log/${id}`, { method: 'DELETE' }); const d = await r.json();
+        if (!d.success) { toast(d.message, 'ter'); return; } toast('Log entry deleted', 'tok'); await load();
+      } catch (e) { toast(e.message, 'ter'); }
+    }
+
+    function go(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`page-${name}`).classList.add('active');
+      const nb = document.getElementById(`nb-${name}`); if (nb) nb.classList.add('active');
+      if (name === 'log') renderLog(); if (name === 'exit') renderExit();
+      if (name === 'report') { const d = document.getElementById('rdt'); if (!d.value) { d.value = tod(); genReport(); } }
+      // Close sidebar on mobile after nav
+      document.querySelector('.sb')?.classList.remove('mob-open');
+    }
+    function toggleSidebar() {
+      document.querySelector('.sb')?.classList.toggle('mob-open');
+    }
+    function oM(id) { document.getElementById(id).classList.add('open'); }
+    function cM(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('.mov').forEach(m => { m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }); });
+
+    function sA(id, msg, type = 'ok') {
+      const el = document.getElementById(id); if (!el) return;
+      el.className = `al al-${type} show`; el.innerHTML = `<span>${type === 'ok' ? '✓' : '✗'}</span> ${msg}`;
+      setTimeout(() => el.classList.remove('show'), 4000);
+    }
+    function toast(msg, cls = 'tin') {
+      const ic = { tok: '✦', ter: '✗', tin: '◈' }; const cl = { tok: 'var(--mint)', ter: 'var(--rose)', tin: 'var(--gold)' };
+      const el = document.createElement('div'); el.className = `toast ${cls}`;
+      el.innerHTML = `<span style="color:${cl[cls] || cl.tin};font-size:16px">${ic[cls] || '◈'}</span><span style="color:var(--text)">${msg}</span>`;
+      document.getElementById('tr').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; el.style.transition = 'all .3s'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+    function tDD(e, id) {
+      e.stopPropagation(); const m = document.getElementById(id), was = m.classList.contains('open');
+      document.querySelectorAll('.ddm.open').forEach(x => x.classList.remove('open')); if (!was) m.classList.add('open');
+    }
+    document.addEventListener('click', () => document.querySelectorAll('.ddm.open').forEach(x => x.classList.remove('open')));
+
+    function tick() {
+      const now = new Date();
+      document.getElementById('hclock').textContent = `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
+      const etl = document.getElementById('etl'); if (etl) etl.textContent = now.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'medium' });
+      const h = now.getHours(), gr = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
+      const g = document.getElementById('greeting'); if (g) g.innerHTML = `${gr.split(' ')[0]} <em>${gr.split(' ')[1]}</em>`;
+    }
+    tick(); setInterval(tick, 1000);
+
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (document.querySelector('.mov.open')) return;
+      const m = { d: 'dashboard', e: 'entry', x: 'exit', v: 'visitors', l: 'log', r: 'report' };
+      if (m[e.key.toLowerCase()]) { e.preventDefault(); go(m[e.key.toLowerCase()]); }
+    });
+
+    (function () {
+      const c = document.getElementById('ptcl');
+      const cs = ['rgba(240,192,96,.4)', 'rgba(126,184,247,.4)', 'rgba(180,157,255,.35)', 'rgba(80,227,164,.35)'];
+      for (let i = 0; i < 22; i++) {
+        const p = document.createElement('div'); p.className = 'pt';
+        p.style.cssText = `left:${Math.random() * 100}%;width:${1 + Math.random() * 1.5}px;height:${1 + Math.random() * 1.5}px;background:${cs[i % cs.length]};animation-duration:${10 + Math.random() * 20}s;animation-delay:${Math.random() * 15}s;`;
+        c.appendChild(p);
+      }
+    })();
+
+    // CSV Export
+    function exportCSV(type) {
+      let rows = [], headers = [];
+      if (type === 'log') {
+        headers = ['ID', 'Visitor', 'Phone', 'Purpose', 'Meeting', 'Entry', 'Exit', 'Duration', 'Status'];
+        rows = DB.visit_log.map(l => {
+          const v = gV(l.visitorId), dur = l.exitTime ? mBtw(l.entryTime, l.exitTime) : null;
+          return [l.id, l.visitorName, v.phone || '', v.purpose || '', l.personToMeet, fDT(l.entryTime), l.exitTime ? fDT(l.exitTime) : '', dur !== null ? fDur(dur) : '', l.status];
+        });
+      } else if (type === 'report') {
+        const dt = document.getElementById('rdt').value;
+        if (!dt) { toast('Select a date first', 'tin'); return; }
+        const rr = DB.visit_log.filter(l => new Date(l.entryTime).toISOString().split('T')[0] === dt);
+        headers = ['#', 'ID', 'Visitor', 'Purpose', 'Meeting', 'Entry', 'Exit', 'Duration', 'Status'];
+        rows = rr.map((l, i) => {
+          const v = gV(l.visitorId), dur = l.exitTime ? mBtw(l.entryTime, l.exitTime) : null;
+          return [i + 1, l.id, l.visitorName, v.purpose || '', l.personToMeet, fT(l.entryTime), l.exitTime ? fT(l.exitTime) : '', dur !== null ? fDur(dur) : '', l.status];
+        });
+      }
+      if (!rows.length) { toast('No data to export', 'tin'); return; }
+      const csvQ = v => '"' + String(v).replace(/"/g, '""') + '"';
+      const csv = [headers.join(','), ...rows.map(r => r.map(csvQ).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `visitorlog_${type}_${tod()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+      toast('CSV exported', 'tok');
+    }
+
+    load();
+  </script>
+</body>
+</html>
